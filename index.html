@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <title>Интерактивно Умножение</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%); 
+            min-height: 100vh; 
+            margin: 0; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            padding: 30px 10px; 
+            box-sizing: border-box;
+        }
+        .container { 
+            background: #ffffff; 
+            padding: 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
+            max-width: 850px; 
+            width: 100%; 
+        }
+        h2 { text-align: center; color: #2c3e50; font-size: 36px; margin-top: 0; }
+        
+        .controls { 
+            display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px; 
+            background: #f8f9fa; padding: 20px; border-radius: 12px; align-items: center;
+        }
+        .settings-row { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; justify-content: center; }
+        .input-group { display: flex; align-items: center; gap: 10px; margin-top: 10px;}
+        
+        select { padding: 8px; border-radius: 6px; border: 1px solid #bdc3c7; font-size: 16px; font-weight: bold; }
+        
+        input[type="number"] { 
+            padding: 12px; border: 2px solid #bdc3c7; border-radius: 8px; 
+            font-size: 20px; width: 140px; text-align: center; font-weight: bold; color: #2c3e50;
+        }
+        input[type="number"]:focus { border-color: #3498db; outline: none; }
+        
+        .btn { 
+            padding: 10px 20px; color: white; border: none; border-radius: 8px; 
+            cursor: pointer; font-weight: bold; font-size: 16px; transition: 0.2s transform, 0.2s background-color; 
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-random { background-color: #3498db; }
+        .btn-random:hover { background-color: #2980b9; }
+        .btn-clear { background-color: #e74c3c; }
+        .btn-clear:hover { background-color: #c0392b; }
+        .btn-build { background-color: #9b59b6; padding: 12px 30px; font-size: 18px;}
+        .btn-build:hover { background-color: #8e44ad; }
+        .btn-check { background-color: #2ecc71; font-size: 20px; padding: 15px 30px; margin-top: 20px; width: 100%; display: none; }
+        .btn-check:hover { background-color: #27ae60; }
+        
+        .math-board { 
+            display: flex; flex-direction: column; align-items: center; 
+            font-family: 'Courier New', Courier, monospace; margin-top: 20px;
+        }
+        
+        .math-grid { display: flex; flex-direction: column; gap: 5px; }
+        .grid-row { display: flex; gap: 5px; }
+        
+        .line { border-bottom: 3px solid #34495e; width: 100%; margin: 5px 0; border-radius: 2px; }
+        
+        .cell { 
+            width: 45px; height: 45px; text-align: center; font-size: 28px; font-weight: bold;
+            display: flex; align-items: center; justify-content: center;
+        }
+        
+        .box { 
+            border: 2px solid #ecf0f1; border-radius: 8px; background: #fff; transition: 0.2s; box-sizing: border-box;
+        }
+        .box:focus { border-color: #3498db; background-color: #f1f9ff; outline: none; box-shadow: 0 0 8px rgba(52,152,219,0.3); }
+        .box.readonly { border: none; background: transparent; color: #2c3e50; }
+        .box.empty { border: none; background: transparent; }
+        
+        .operator { color: #7f8c8d; font-weight: bold; }
+        
+        .correct { background-color: #d4edda !important; border-color: #28a745; color: #155724; }
+        .wrong { background-color: #f8d7da !important; border-color: #dc3545; color: #721c24; }
+        
+        #feedback { text-align: center; margin-top: 25px; font-weight: bold; font-size: 30px; min-height: 40px;}
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Умножение</h2>
+    
+    <div class="controls">
+        <div class="settings-row">
+            <label>Брой цифри:</label>
+            <select id="digits1">
+                <option value="1">1 цифра</option>
+                <option value="2">2 цифри</option>
+                <option value="3">3 цифри</option>
+                <option value="4" selected>4 цифри</option>
+                <option value="5">5 цифри</option>
+                <option value="6">6 цифри</option>
+            </select>
+            <span style="font-weight:bold;">по</span>
+            <select id="digits2">
+                <option value="1">1 цифра</option>
+                <option value="2" selected>2 цифри</option>
+                <option value="3">3 цифри</option>
+            </select>
+            <button class="btn btn-random" onclick="generateRandom()">🎲 Генерирай случайни</button>
+            <button class="btn btn-clear" onclick="clearFields()">🗑️ Изчисти полетата</button>
+        </div>
+        
+        <div class="input-group">
+            <input type="number" id="num1" placeholder="Число 1">
+            <span style="font-size: 28px; font-weight: bold; color: #7f8c8d;">.</span>
+            <input type="number" id="num2" placeholder="Число 2">
+            <button class="btn btn-build" onclick="generateBoard()">Създай задача</button>
+        </div>
+    </div>
+
+    <div id="board" class="math-board"></div>
+    
+    <button class="btn btn-check" id="checkBtn" onclick="checkAnswers()">Провери решението ✔️</button>
+    <div id="feedback"></div>
+</div>
+
+<script>
+    const digitColors = ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6'];
+
+    function getRandomNum(digits) {
+        const min = Math.pow(10, digits - 1);
+        const max = Math.pow(10, digits) - 1;
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateRandom() {
+        const d1 = parseInt(document.getElementById('digits1').value);
+        const d2 = parseInt(document.getElementById('digits2').value);
+        document.getElementById('num1').value = getRandomNum(d1);
+        document.getElementById('num2').value = getRandomNum(d2);
+        generateBoard();
+    }
+
+    function clearFields() {
+        document.getElementById('num1').value = '';
+        document.getElementById('num2').value = '';
+        document.getElementById('board').innerHTML = '';
+        document.getElementById('checkBtn').style.display = 'none';
+        document.getElementById('feedback').innerText = '';
+        document.getElementById('num1').focus();
+    }
+
+    function generateBoard() {
+        const n1 = document.getElementById('num1').value.trim();
+        const n2 = document.getElementById('num2').value.trim();
+        const board = document.getElementById('board');
+        
+        document.getElementById('feedback').innerText = '';
+        board.innerHTML = '';
+
+        if (!n1 || !n2 || n1 < 0 || n2 < 0) {
+            alert('Моля, въведи валидни числа!');
+            return;
+        }
+
+        document.getElementById('checkBtn').style.display = 'block';
+
+        const len1 = n1.length;
+        const len2 = n2.length;
+        let num1Int = parseInt(n1);
+        let n2Reversed = n2.split('').reverse().join('');
+        
+        let maxResultLength = (num1Int * parseInt(n2)).toString().length;
+        
+        // Математическа логика за позициониране в мрежата
+        let offset = 1; 
+        let U = maxResultLength - 1 + offset; 
+        const totalCols = U + 2 + len2; 
+
+        let gridHTML = '<div class="math-grid">';
+
+        // --- РЕД 1: Задачата (напр. 1234 . 56) ---
+        let row1 = '<div class="grid-row">';
+        for(let c = 0; c < totalCols; c++) {
+            if (c >= U - len1 + 1 && c <= U) {
+                let char = n1[c - (U - len1 + 1)];
+                row1 += `<div class="cell readonly">${char}</div>`;
+            } else if (c === U + 1) {
+                row1 += `<div class="cell operator">.</div>`;
+            } else if (c >= U + 2 && c <= U + 1 + len2) {
+                let char = n2[c - (U + 2)];
+                let colorIndex = (len2 - 1 - (c - (U + 2))) % digitColors.length;
+                row1 += `<div class="cell readonly" style="color: ${digitColors[colorIndex]};">${char}</div>`;
+            } else {
+                row1 += `<div class="cell empty"></div>`;
+            }
+        }
+        row1 += '</div>';
+        gridHTML += row1;
+
+        // Черта под задачата (само ако умножаваме с 2 или повече цифри)
+        if (len2 > 1) {
+            gridHTML += '<div class="line"></div>';
+
+            // --- МЕЖДИННИ ПРОДУКТИ ---
+            for(let i = 0; i < len2; i++) {
+                let digit = parseInt(n2Reversed[i]);
+                let product = (num1Int * digit).toString();
+                let currentColor = digitColors[i % digitColors.length];
+                
+                let pRow = '<div class="grid-row">';
+                let hasPlus = (len2 > 1 && i === len2 - 1);
+                
+                let ppEndsAt = U - i;
+                let ppStartsAt = ppEndsAt - product.length + 1;
+                let plusPos = ppStartsAt - 1;
+
+                for(let c = 0; c < totalCols; c++) {
+                    if (hasPlus && c === plusPos) {
+                        pRow += `<div class="cell operator">+</div>`;
+                    } else if (c >= ppStartsAt && c <= ppEndsAt) {
+                        let prodDigit = product[c - ppStartsAt];
+                        pRow += `<input type="text" maxlength="1" class="cell box" data-ans="${prodDigit}" style="color: ${currentColor};">`;
+                    } else {
+                        pRow += `<div class="cell empty"></div>`;
+                    }
+                }
+                pRow += '</div>';
+                gridHTML += pRow;
+            }
+        }
+
+        gridHTML += '<div class="line"></div>';
+
+        // --- КРАЕН РЕЗУЛТАТ ---
+        let finalResult = (num1Int * parseInt(n2)).toString();
+        let fRow = '<div class="grid-row">';
+        let fEndsAt = U;
+        let fStartsAt = fEndsAt - finalResult.length + 1;
+
+        for(let c = 0; c < totalCols; c++) {
+            if (c >= fStartsAt && c <= fEndsAt) {
+                let finalDigit = finalResult[c - fStartsAt];
+                fRow += `<input type="text" maxlength="1" class="cell box" data-ans="${finalDigit}" style="color: #2c3e50;">`;
+            } else {
+                fRow += `<div class="cell empty"></div>`;
+            }
+        }
+        fRow += '</div>';
+        gridHTML += fRow;
+        
+        gridHTML += '</div>';
+        board.innerHTML = gridHTML;
+    }
+
+    function checkAnswers() {
+        const inputs = document.querySelectorAll('.math-board input.box');
+        let allCorrect = true;
+        let emptyFound = false;
+
+        inputs.forEach(input => {
+            const correctAns = input.getAttribute('data-ans');
+            const userAns = input.value.trim();
+            
+            input.classList.remove('correct', 'wrong');
+            
+            if (userAns === '') {
+                emptyFound = true;
+                allCorrect = false;
+            } else if (userAns === correctAns) {
+                input.classList.add('correct');
+            } else {
+                input.classList.add('wrong');
+                allCorrect = false;
+            }
+        });
+
+        const feedback = document.getElementById('feedback');
+        if (allCorrect) {
+            feedback.innerHTML = `<span style="color: #27ae60;">Браво!</span>`;
+        } else if (emptyFound) {
+            feedback.innerHTML = `<span style="color: #f39c12; font-size:20px;">Попълни всички празни квадратчета!</span>`;
+        } else {
+            feedback.innerHTML = `<span style="color: #c0392b; font-size:20px;">Има грешка. Опитай пак!</span>`;
+        }
+    }
+    
+    window.onload = generateRandom;
+</script>
+
+</body>
+</html>
